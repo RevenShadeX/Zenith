@@ -609,7 +609,7 @@ function createApp() {
         imgSrc: ["'self'", 'data:', 'https:'],
         mediaSrc: ["'self'", 'https:', 'blob:'],
         objectSrc: ["'none'"],
-        scriptSrc: ["'self'", 'https://www.youtube.com', 'https://player.vimeo.com'],
+        scriptSrc: ["'self'", 'https://www.youtube.com', 'https://player.vimeo.com', 'https://cdn.jsdelivr.net', 'https://cdn.dashjs.org'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         upgradeInsecureRequests: USE_SECURE_COOKIES ? [] : null,
       },
