@@ -114,6 +114,9 @@ test('default runtime enforces Discord identity and synchronizes host-controlled
   assert.match(mediaScriptResponse.headers.get('content-type') || '', /javascript/i);
   const mediaScript = await mediaScriptResponse.text();
   assert.match(mediaScript, /class DirectVideoProvider/);
+  assert.match(mediaScript, /class StreamingVideoProvider/);
+  assert.match(mediaScript, /hls\.js/);
+  assert.match(mediaScript, /dash\.all\.min\.js/);
   const youtubePauseStart = mediaScript.indexOf("if (action === 'pause') {", mediaScript.indexOf("if (this.media.provider === 'youtube')"));
   const youtubePauseBlock = mediaScript.slice(youtubePauseStart, mediaScript.indexOf("\n        }", youtubePauseStart));
   assert.ok(youtubePauseBlock.indexOf("seekTo(position, true)") < youtubePauseBlock.indexOf("pauseVideo()"), "YouTube pause must seek before issuing the final pause");
