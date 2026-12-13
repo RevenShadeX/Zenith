@@ -125,6 +125,39 @@ class DirectVideoProvider {
   }
 }
 
+class StreamingVideoProvider extends DirectVideoProvider {
+  constructor(media, options) { super(media, options); this.engine = null; }
+  async mount(container) {
+    const video = this.createVideo(container);
+    if (this.media.provider === 'hls') {
+      if (video.canPlayType('application/vnd.apple.mpegurl')) { video.src = this.media.source_url; return; }
+      await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js', () => Boolean(window.Hls?.isSupported()));
+      if (!window.Hls?.isSupported()) throw new Error('HLS playback is not supported by this browser.');
+      this.engine = new window.Hls({ enableWorker: true, lowLatencyMode: false });
+      this.engine.on(window.Hls.Events.ERROR, (_event, data) => { if (data?.fatal) this.showError(container); });
+      this.engine.loadSource(this.media.source_url);
+      this.engine.attachMedia(video);
+      return;
+    }
+    if (this.media.provider === 'dash') {
+      await loadScript('https://cdn.dashjs.org/v5.0.3/modern/umd/dash.all.min.js', () => Boolean(window.dashjs?.MediaPlayer));
+      this.engine = window.dashjs.MediaPlayer().create();
+      this.engine.on(window.dashjs.MediaPlayer.events.ERROR, () => this.showError(container));
+      this.engine.initialize(video, this.media.source_url, false);
+      return;
+    }
+    throw new Error('Unsupported streaming format.');
+  }
+  destroy() {
+    if (this.engine) {
+      if (this.media.provider === 'hls') this.engine.destroy();
+      else this.engine.reset();
+    }
+    this.engine = null;
+    super.destroy();
+  }
+}
+
 class EmbedProvider {
   constructor(media, { host, onAction }) {
     this.media = media;
@@ -259,6 +292,7 @@ class EmbedProvider {
 
 function createMediaProvider(media, options) {
   if (media.provider === 'direct_video') return new DirectVideoProvider(media, options);
+  if (media.provider === 'hls' || media.provider === 'dash') return new StreamingVideoProvider(media, options);
   if (media.provider === 'youtube' || media.provider === 'vimeo') return new EmbedProvider(media, options);
   throw new Error('This source cannot be played by Zenith. Use a supported direct video URL or authorized embed.');
 }
