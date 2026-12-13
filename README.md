@@ -63,10 +63,12 @@ Room creation and joining require Discord authentication. The server owns host i
 Supported sources:
 
 - Direct HTTPS video files ending in `.mp4`, `.webm`, or `.ogv`
+- HLS manifests ending in `.m3u8` (HLS.js where native HLS is unavailable)
+- MPEG-DASH manifests ending in `.mpd` (dash.js)
 - Public YouTube links through YouTube's official privacy-enhanced embed
 - Vimeo links through Vimeo's official embed player
 
-Other URLs are rejected with an actionable error. Zenith does not bypass DRM, login requirements, paywalls, hotlink protections, or access controls. Hosts must have permission to share the media. Browser autoplay policies may require a viewer to tap once; playback commands remain host-authoritative.
+HLS and DASH hosts must permit cross-origin requests from the Zenith origin for manifests and media segments. Direct video servers must support browser playback and compatible codecs. Signed URLs are supported when the manifest or file extension remains in the URL path. Other URLs are rejected with an actionable error; arbitrary third-party player pages are not embedded. Zenith does not bypass DRM, login requirements, paywalls, hotlink protections, or access controls. Hosts must have permission to share the media. Browser autoplay policies may require a viewer to tap once; playback commands remain host-authoritative.
 
 ## Deployment
 
