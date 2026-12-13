@@ -1,7 +1,8 @@
 'use strict';
 
-const UNSUPPORTED_MEDIA_MESSAGE = 'This source cannot be played by Zenith. Use a supported direct video URL or authorized embed.';
-const DIRECT_VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.ogv']);
+const UNSUPPORTED_MEDIA_MESSAGE = 'Zenith cannot play this URL. Use a supported direct video stream or an official provider link.';
+const DIRECT_VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.ogv', '.ogg', '.m4v', '.mov']);
+const STREAM_EXTENSIONS = new Map([['.m3u8', 'hls'], ['.mpd', 'dash']]);
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtube-nocookie.com']);
 const VIMEO_HOSTS = new Set(['vimeo.com', 'www.vimeo.com', 'player.vimeo.com']);
 
@@ -54,7 +55,11 @@ function classifyMediaUrl(value) {
     }
   }
 
-  const extension = url.pathname.slice(url.pathname.lastIndexOf('.')).toLowerCase();
+  const pathname = url.pathname.toLowerCase();
+  const extension = pathname.slice(pathname.lastIndexOf('.'));
+  if (STREAM_EXTENSIONS.has(extension)) {
+    return { provider: STREAM_EXTENSIONS.get(extension), source_url: url.toString(), embed_url: null, provider_id: null };
+  }
   if (DIRECT_VIDEO_EXTENSIONS.has(extension)) {
     return { provider: 'direct_video', source_url: url.toString(), embed_url: null, provider_id: null };
   }
